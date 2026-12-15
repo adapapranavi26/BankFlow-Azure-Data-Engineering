@@ -1,0 +1,26 @@
+[
+    {
+        "column_name": "Customer_Id ",
+        "start_position": 1,
+        "length": 10,
+        "data_type": "STRING"
+    },
+    {
+        "column_name": "First_Name",
+        "start_position": 11,
+        "length": 15,
+        "data_type": "STRING"
+    },
+    {
+        "column_name": "City",
+        "start_position": 26,
+        "length": 20,
+        "data_type": "STRING"
+    },
+    {
+        "column_name": "State",
+        "start_position": 46,
+        "length": 20,
+        "data_type": "STRING"
+    }
+]

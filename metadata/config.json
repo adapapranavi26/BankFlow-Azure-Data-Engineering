@@ -1,0 +1,7 @@
+{
+    "file_name_pattern": "customer_records*.txt",
+    "file_format": "fixed_width",
+    "record_length": 65,
+    "record_count_method": "line_count",
+    "date_extraction_method": "not_applicable"
+}

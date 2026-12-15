@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets
+.env
+.env.*
+*.token
+*.pem
+*.key
+
+# Local and generated files
+.vscode/
+output/
+source_data/
+
+# Temporary files
+*.log
+.DS_Store
+Thumbs.db
