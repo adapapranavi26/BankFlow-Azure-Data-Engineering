@@ -47,8 +47,8 @@ BankFlow/
 ├── metadata/
 │
 ├── notebooks/
-│   ├─BankFlow__End_to_End.py
-│
+│   ├─BankFlow__End_to_End.py  
+|   |-Incremental_loading│
 ├── powerbi/
 │   └── BankFlow_Banking_Analytics_Dashboard.pbix
 │
