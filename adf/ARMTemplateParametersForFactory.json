@@ -1,0 +1,45 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "factoryName": {
+            "value": "bankflow-adf"
+        },
+        "LS_BankFlow_ADLS_accountKey": {
+            "value": ""
+        },
+        "LS_BankFlow_Localhost_password": {
+            "value": ""
+        },
+        "LS_AzureSQL_BankFlow_password": {
+            "value": ""
+        },
+        "LS__BankFlow_Databricks_accessToken": {
+            "value": ""
+        },
+        "LS_DataBricks_accessToken": {
+            "value": ""
+        },
+        "LS_BankFlow_ADLS_properties_typeProperties_url": {
+            "value": "https://bankflowstorage.dfs.core.windows.net/"
+        },
+        "LS_BankFlow_Localhost_properties_typeProperties_host": {
+            "value": "\\\\LAPTOP-5B8KHLPG\\BankFlow"
+        },
+        "LS_BankFlow_Localhost_properties_typeProperties_userId": {
+            "value": "LAPTOP-5B8KHLPG\\pranavi"
+        },
+        "LS_AzureSQL_BankFlow_properties_typeProperties_server": {
+            "value": "bankflow-sql.database.windows.net"
+        },
+        "LS_AzureSQL_BankFlow_properties_typeProperties_database": {
+            "value": "BankFlowDB"
+        },
+        "LS_AzureSQL_BankFlow_properties_typeProperties_userName": {
+            "value": "bankflowadmin"
+        },
+        "LS__BankFlow_Databricks_properties_typeProperties_existingClusterId": {
+            "value": "1203-091434-l3ew34bf"
+        }
+    }
+}

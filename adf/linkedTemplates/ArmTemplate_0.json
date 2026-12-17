@@ -1,0 +1,876 @@
+{
+    "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "factoryName": {
+            "type": "string",
+            "metadata": "Data Factory name",
+            "defaultValue": "bankflow-adf"
+        },
+        "LS_BankFlow_ADLS_accountKey": {
+            "type": "secureString",
+            "metadata": "Secure string for 'accountKey' of 'LS_BankFlow_ADLS'"
+        },
+        "LS_AzureSQL_BankFlow_password": {
+            "type": "secureString",
+            "metadata": "Secure string for 'password' of 'LS_AzureSQL_BankFlow'"
+        },
+        "LS__BankFlow_Databricks_accessToken": {
+            "type": "secureString",
+            "metadata": "Secure string for 'accessToken' of 'LS__BankFlow_Databricks'"
+        },
+        "LS_DataBricks_accessToken": {
+            "type": "secureString",
+            "metadata": "Secure string for 'accessToken' of 'LS_DataBricks'"
+        },
+        "LS_BankFlow_Localhost_password": {
+            "type": "secureString",
+            "metadata": "Secure string for 'password' of 'LS_BankFlow_Localhost'"
+        },
+        "LS_BankFlow_ADLS_properties_typeProperties_url": {
+            "type": "string",
+            "defaultValue": "https://bankflowstorage.dfs.core.windows.net/"
+        },
+        "LS_AzureSQL_BankFlow_properties_typeProperties_server": {
+            "type": "string",
+            "defaultValue": "bankflow-sql.database.windows.net"
+        },
+        "LS_AzureSQL_BankFlow_properties_typeProperties_database": {
+            "type": "string",
+            "defaultValue": "BankFlowDB"
+        },
+        "LS_AzureSQL_BankFlow_properties_typeProperties_userName": {
+            "type": "string",
+            "defaultValue": "bankflowadmin"
+        },
+        "LS__BankFlow_Databricks_properties_typeProperties_existingClusterId": {
+            "type": "string",
+            "defaultValue": "1203-091434-l3ew34bf"
+        },
+        "LS_BankFlow_Localhost_properties_typeProperties_host": {
+            "type": "string",
+            "defaultValue": "\\\\LAPTOP-5B8KHLPG\\BankFlow"
+        },
+        "LS_BankFlow_Localhost_properties_typeProperties_userId": {
+            "type": "string",
+            "defaultValue": "LAPTOP-5B8KHLPG\\pranavi"
+        }
+    },
+    "variables": {
+        "factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+    },
+    "resources": [
+        {
+            "name": "[concat(parameters('factoryName'), '/LS_BankFlow_ADLS')]",
+            "type": "Microsoft.DataFactory/factories/linkedServices",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "annotations": [],
+                "type": "AzureBlobFS",
+                "typeProperties": {
+                    "url": "[parameters('LS_BankFlow_ADLS_properties_typeProperties_url')]",
+                    "accountKey": {
+                        "type": "SecureString",
+                        "value": "[parameters('LS_BankFlow_ADLS_accountKey')]"
+                    }
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/LS_AzureSQL_BankFlow')]",
+            "type": "Microsoft.DataFactory/factories/linkedServices",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "annotations": [],
+                "type": "AzureSqlDatabase",
+                "typeProperties": {
+                    "server": "[parameters('LS_AzureSQL_BankFlow_properties_typeProperties_server')]",
+                    "database": "[parameters('LS_AzureSQL_BankFlow_properties_typeProperties_database')]",
+                    "encrypt": "mandatory",
+                    "trustServerCertificate": false,
+                    "authenticationType": "SQL",
+                    "userName": "[parameters('LS_AzureSQL_BankFlow_properties_typeProperties_userName')]",
+                    "password": {
+                        "type": "SecureString",
+                        "value": "[parameters('LS_AzureSQL_BankFlow_password')]"
+                    }
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/LS__BankFlow_Databricks')]",
+            "type": "Microsoft.DataFactory/factories/linkedServices",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "annotations": [],
+                "type": "AzureDatabricks",
+                "typeProperties": {
+                    "domain": "https://adb-7405608542934767.7.azuredatabricks.net",
+                    "accessToken": {
+                        "type": "SecureString",
+                        "value": "[parameters('LS__BankFlow_Databricks_accessToken')]"
+                    },
+                    "existingClusterId": "[parameters('LS__BankFlow_Databricks_properties_typeProperties_existingClusterId')]"
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/BankFlow-SHIR')]",
+            "type": "Microsoft.DataFactory/factories/integrationRuntimes",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "type": "SelfHosted",
+                "description": "Connect local BankFlow source files to Azure Data Factory",
+                "typeProperties": {}
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/LS_DataBricks')]",
+            "type": "Microsoft.DataFactory/factories/linkedServices",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "annotations": [],
+                "type": "AzureDatabricks",
+                "typeProperties": {
+                    "domain": "https://adb-7405608542934767.7.azuredatabricks.net",
+                    "accessToken": {
+                        "type": "SecureString",
+                        "value": "[parameters('LS_DataBricks_accessToken')]"
+                    },
+                    "newClusterNodeType": "Standard_DS3_v2",
+                    "newClusterNumOfWorker": "1",
+                    "newClusterVersion": "14.3.x-scala2.12",
+                    "clusterOption": "Fixed",
+                    "newClusterInitScripts": []
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/LS_BankFlow_Localhost')]",
+            "type": "Microsoft.DataFactory/factories/linkedServices",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "annotations": [],
+                "type": "FileServer",
+                "typeProperties": {
+                    "host": "[parameters('LS_BankFlow_Localhost_properties_typeProperties_host')]",
+                    "userId": "[parameters('LS_BankFlow_Localhost_properties_typeProperties_userId')]",
+                    "password": {
+                        "type": "SecureString",
+                        "value": "[parameters('LS_BankFlow_Localhost_password')]"
+                    }
+                },
+                "connectVia": {
+                    "referenceName": "BankFlow-SHIR",
+                    "type": "IntegrationRuntimeReference"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/integrationRuntimes/BankFlow-SHIR')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Transactions_ADLS')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_BankFlow_ADLS",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobFSLocation",
+                        "fileName": "transactions.csv",
+                        "folderPath": "raw/transactions",
+                        "fileSystem": "bankflow"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": []
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_BankFlow_ADLS')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Customers_ADLS')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_BankFlow_ADLS",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobFSLocation",
+                        "fileName": "customers.csv",
+                        "folderPath": "raw/customers",
+                        "fileSystem": "bankflow"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": []
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_BankFlow_ADLS')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Accounts_ADLS')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_BankFlow_ADLS",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobFSLocation",
+                        "fileName": "accounts.csv",
+                        "folderPath": "raw/accounts",
+                        "fileSystem": "bankflow"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": []
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_BankFlow_ADLS')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Customer_Preference_ADLS')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_BankFlow_ADLS",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "Json",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobFSLocation",
+                        "fileName": "customer_preferences",
+                        "folderPath": "raw/customers_preferences",
+                        "fileSystem": "bankflow"
+                    }
+                },
+                "schema": {}
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_BankFlow_ADLS')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_FixedWidth_ADLS')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_BankFlow_ADLS",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "Binary",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobFSLocation",
+                        "fileName": "fixed_width.txt",
+                        "folderPath": "raw/fixed_width",
+                        "fileSystem": "bankflow"
+                    }
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_BankFlow_ADLS')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_SQL_Watermark')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSQL_BankFlow",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "AzureSqlTable",
+                "schema": [
+                    {
+                        "name": "TableName",
+                        "type": "varchar"
+                    },
+                    {
+                        "name": "LastWatermarkValue",
+                        "type": "datetime2",
+                        "scale": 7
+                    }
+                ],
+                "typeProperties": {
+                    "schema": "dbo",
+                    "table": "WatermarkControl"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_AzureSQL_BankFlow')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_SQL_Customers')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSQL_BankFlow",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "AzureSqlTable",
+                "schema": [
+                    {
+                        "name": "Customer_ID",
+                        "type": "int",
+                        "precision": 10
+                    },
+                    {
+                        "name": "First_Name",
+                        "type": "varchar"
+                    },
+                    {
+                        "name": "Last_Name",
+                        "type": "varchar"
+                    },
+                    {
+                        "name": "City",
+                        "type": "varchar"
+                    },
+                    {
+                        "name": "Account_Type",
+                        "type": "varchar"
+                    },
+                    {
+                        "name": "Balance",
+                        "type": "decimal",
+                        "precision": 18,
+                        "scale": 2
+                    },
+                    {
+                        "name": "Last_Modified_Date",
+                        "type": "datetime2",
+                        "scale": 7
+                    }
+                ],
+                "typeProperties": {
+                    "schema": "dbo",
+                    "table": "Customers"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_AzureSQL_BankFlow')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_ADLS_SQL_Customers_Incremental')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_BankFlow_ADLS",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobFSLocation",
+                        "fileName": "customers_incremental.csv",
+                        "folderPath": "raw/sql_customers",
+                        "fileSystem": "bankflow"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": []
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_BankFlow_ADLS')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/PL_CSV_Incremental_Loading')]",
+            "type": "Microsoft.DataFactory/factories/pipelines",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "activities": [
+                    {
+                        "name": "Notebook1",
+                        "type": "DatabricksNotebook",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "notebookPath": "/Workspace/Users/<YOUR_DATABRICKS_USER>/NB_CSV_Incremental_Loading.ipynb"
+                        },
+                        "linkedServiceName": {
+                            "referenceName": "LS__BankFlow_Databricks",
+                            "type": "LinkedServiceReference"
+                        }
+                    }
+                ],
+                "policy": {
+                    "elapsedTimeMetric": {}
+                },
+                "annotations": []
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS__BankFlow_Databricks')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/PL_SQL_Customers_Incremental_Load')]",
+            "type": "Microsoft.DataFactory/factories/pipelines",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "activities": [
+                    {
+                        "name": "Lookup_Previous_Watermark",
+                        "type": "Lookup",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "source": {
+                                "type": "AzureSqlSource",
+                                "sqlReaderQuery": "SELECT LastWatermarkValue\nFROM dbo.WatermarkControl\nWHERE TableName = 'Customers';",
+                                "queryTimeout": "02:00:00",
+                                "partitionOption": "None"
+                            },
+                            "dataset": {
+                                "referenceName": "DS_SQL_Watermark",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        }
+                    },
+                    {
+                        "name": "Copy_Incremental_Customers",
+                        "type": "Copy",
+                        "dependsOn": [
+                            {
+                                "activity": "Lookup_Previous_Watermark",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            }
+                        ],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "source": {
+                                "type": "AzureSqlSource",
+                                "sqlReaderQuery": {
+                                    "value": "@concat(\n'SELECT * FROM dbo.Customers WHERE Last_Modified_Date > CONVERT(datetime2, ''',\nstring(activity('Lookup_Previous_Watermark').output.firstRow.LastWatermarkValue),\n''')'\n)",
+                                    "type": "Expression"
+                                },
+                                "queryTimeout": "02:00:00",
+                                "partitionOption": "None"
+                            },
+                            "sink": {
+                                "type": "DelimitedTextSink",
+                                "storeSettings": {
+                                    "type": "AzureBlobFSWriteSettings"
+                                },
+                                "formatSettings": {
+                                    "type": "DelimitedTextWriteSettings",
+                                    "quoteAllText": true,
+                                    "fileExtension": ".txt"
+                                }
+                            },
+                            "enableStaging": false,
+                            "translator": {
+                                "type": "TabularTranslator",
+                                "typeConversion": true,
+                                "typeConversionSettings": {
+                                    "allowDataTruncation": true,
+                                    "treatBooleanAsNumber": false
+                                }
+                            }
+                        },
+                        "inputs": [
+                            {
+                                "referenceName": "DS_SQL_Customers",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ],
+                        "outputs": [
+                            {
+                                "referenceName": "DS_ADLS_SQL_Customers_Incremental",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ]
+                    },
+                    {
+                        "name": "Lookup_New_Watermark",
+                        "type": "Lookup",
+                        "dependsOn": [
+                            {
+                                "activity": "Copy_Incremental_Customers",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            }
+                        ],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "source": {
+                                "type": "AzureSqlSource",
+                                "sqlReaderQuery": "SELECT MAX(Last_Modified_Date) AS NewWatermark\nFROM dbo.Customers;",
+                                "queryTimeout": "02:00:00",
+                                "partitionOption": "None"
+                            },
+                            "dataset": {
+                                "referenceName": "DS_SQL_Customers",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        }
+                    },
+                    {
+                        "name": "Update_Watermark",
+                        "type": "Script",
+                        "dependsOn": [
+                            {
+                                "activity": "Lookup_New_Watermark",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            }
+                        ],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "linkedServiceName": {
+                            "referenceName": "LS_AzureSQL_BankFlow",
+                            "type": "LinkedServiceReference"
+                        },
+                        "typeProperties": {
+                            "scripts": [
+                                {
+                                    "type": "Query",
+                                    "text": "UPDATE dbo.WatermarkControl\nSET LastWatermarkValue = (\n    SELECT MAX(Last_Modified_Date)\n    FROM dbo.Customers\n)\nWHERE TableName = 'Customers';"
+                                }
+                            ],
+                            "scriptBlockExecutionTimeout": "02:00:00"
+                        }
+                    }
+                ],
+                "policy": {
+                    "elapsedTimeMetric": {}
+                },
+                "annotations": [],
+                "lastPublishTime": "2026-12-06T12:24:46Z"
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/datasets/DS_SQL_Watermark')]",
+                "[concat(variables('factoryId'), '/datasets/DS_SQL_Customers')]",
+                "[concat(variables('factoryId'), '/datasets/DS_ADLS_SQL_Customers_Incremental')]",
+                "[concat(variables('factoryId'), '/linkedServices/LS_AzureSQL_BankFlow')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Accounts_Source')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_BankFlow_Localhost",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "FileServerLocation",
+                        "fileName": "accounts.csv",
+                        "folderPath": "source_data/accounts"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": [
+                    {
+                        "name": "Account_ID",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Customer_ID",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Account_Type",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Account_Balance",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Account_Status",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Opening_Date",
+                        "type": "String"
+                    }
+                ]
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_BankFlow_Localhost')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Transactions_Source')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_BankFlow_Localhost",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "FileServerLocation",
+                        "fileName": "transactions.csv",
+                        "folderPath": "source_data/transactions"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": [
+                    {
+                        "name": "Transaction_ID",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Account_ID",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Transaction_Type",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Transaction_Amount",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Transaction_Date",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Transaction_Mode",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Transaction_Status",
+                        "type": "String"
+                    }
+                ]
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_BankFlow_Localhost')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Customers_Source')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_BankFlow_Localhost",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "FileServerLocation",
+                        "fileName": "customers.csv",
+                        "folderPath": "source_data/customers"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": [
+                    {
+                        "name": "Customer_ID",
+                        "type": "String"
+                    },
+                    {
+                        "name": "First_Name",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Last_Name",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Date_of_Birth",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Age",
+                        "type": "String"
+                    },
+                    {
+                        "name": "City",
+                        "type": "String"
+                    },
+                    {
+                        "name": "State",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Email",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Phone_Number",
+                        "type": "String"
+                    },
+                    {
+                        "name": "Customer_Since",
+                        "type": "String"
+                    }
+                ]
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_BankFlow_Localhost')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Customer_Preference_Source')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_BankFlow_Localhost",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "Json",
+                "typeProperties": {
+                    "location": {
+                        "type": "FileServerLocation",
+                        "fileName": "customer_preferences.json",
+                        "folderPath": "source_data/customers"
+                    }
+                },
+                "schema": {
+                    "type": "object",
+                    "properties": {
+                        "Customer_ID": {
+                            "type": "string"
+                        },
+                        "Communication_Preferences": {
+                            "type": "object",
+                            "properties": {
+                                "Email_Alerts": {
+                                    "type": "boolean"
+                                },
+                                "SMS_Alerts": {
+                                    "type": "boolean"
+                                },
+                                "Preferred_Language": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "Notification_Settings": {
+                            "type": "object",
+                            "properties": {
+                                "Transaction_Alerts": {
+                                    "type": "boolean"
+                                },
+                                "Promotional_Offers": {
+                                    "type": "boolean"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_BankFlow_Localhost')]"
+            ]
+        }
+    ]
+}
