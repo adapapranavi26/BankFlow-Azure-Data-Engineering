@@ -47,11 +47,7 @@ BankFlow/
 ├── metadata/
 │
 ├── notebooks/
-│   ├── Bronze Ingestion/
-│   ├── Silver Transformation/
-│   └── Gold Transformation/
-│
-├── output/
+│   ├─BankFlow__End_to_End.py
 │
 ├── powerbi/
 │   └── BankFlow_Banking_Analytics_Dashboard.pbix
@@ -60,7 +56,6 @@ BankFlow/
 │
 ├── source_data/
 │
-├── sql/
 │
 └── README.md
 ```
